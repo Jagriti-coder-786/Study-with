@@ -6,6 +6,7 @@ import { useThemeStore } from './stores/themeStore';
 import { useAuthStore } from './stores/authStore';
 import { api } from './services/api';
 import { ToastContainer } from './components/ui/Toast';
+import { SpotifyMiniPlayer } from './components/SpotifyMiniPlayer';
 import { ProtectedRoute, PublicOnlyRoute } from './routes/RouteGuards';
 import { Skeleton } from './components/ui/Skeleton';
 import { LandingPage } from './pages/LandingPage';
@@ -118,6 +119,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
+        <SpotifyMiniPlayer />
         <ToastContainer />
       </BrowserRouter>
     </QueryClientProvider>

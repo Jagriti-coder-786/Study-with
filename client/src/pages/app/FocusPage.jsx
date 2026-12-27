@@ -95,6 +95,7 @@ export function FocusPage() {
   const [notes, setNotes] = useState('');
   const [focusMode, setFocusMode] = useState(false);
   const [showControls, setShowControls] = useState(false);
+  const [spotifyFullscreen, setSpotifyFullscreen] = useState(false);
   const [sceneId, setSceneId] = useState(() => localStorage.getItem('swm-focus-scene') || 'misty_mountains');
   const [nowMs, setNowMs] = useState(Date.now());
   const [ambienceSound, setAmbienceSound] = useState('rain');
@@ -225,6 +226,19 @@ export function FocusPage() {
     return () => clearInterval(id);
   }, [focusMode]);
 
+  // Detect Spotify iframe fullscreen so Pomodoro hides cleanly while continuing in background
+  useEffect(() => {
+    const onFsChange = () => {
+      const fsEl = document.fullscreenElement;
+      const isSpotifyFs = Boolean(
+        fsEl && (fsEl.tagName === 'IFRAME' || fsEl.closest?.('.spotify-player-container'))
+      );
+      setSpotifyFullscreen(isSpotifyFs);
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
   // Keyboard shortcuts: ESC reveals controls in Focus Mode; F hides them
   useEffect(() => {
     const onKey = (e) => {
@@ -275,8 +289,11 @@ export function FocusPage() {
           : 'mx-auto max-w-5xl space-y-6'
       }
     >
-      {focusMode && (
+      {focusMode && !spotifyFullscreen && (
         <>
+          <span className="fixed left-6 top-5 z-50 select-none text-sm font-medium tracking-[0.14em] text-white/90 [text-shadow:0_2px_10px_rgba(0,0,0,0.4)]">
+            𝚛𝚒𝚎𝚗𝚟𝚊𝚜𝚝𝚞𝚍𝚢
+          </span>
           <video
             key={activeScene.id}
             src={activeScene.video}
@@ -379,20 +396,22 @@ export function FocusPage() {
 
         {/* Clock Display */}
         {focusMode ? (
-          <>
-            <div className="flex w-full items-center justify-center py-8">
-              <p className="flex flex-row flex-nowrap items-center justify-center whitespace-nowrap select-none text-[clamp(64px,7vw,110px)] font-semibold leading-none tracking-[0.10em] text-white tabular-nums [text-shadow:0_2px_15px_rgba(0,0,0,0.2)]">
-                {formatClock(displaySeconds).split('').join(' ')}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={exitFocusMode}
-              className="fixed bottom-4 right-4 z-50 rounded-full bg-black/20 px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-sm transition hover:bg-black/40 hover:text-white"
-            >
-              Exit
-            </button>
-          </>
+          !spotifyFullscreen && (
+            <>
+              <div className="flex w-full items-center justify-center py-8">
+                <p className="flex flex-row flex-nowrap items-center justify-center whitespace-nowrap select-none text-[clamp(64px,7vw,110px)] font-semibold leading-none tracking-[0.10em] text-white tabular-nums [text-shadow:0_2px_15px_rgba(0,0,0,0.2)]">
+                  {formatClock(displaySeconds).split('').join(' ')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={exitFocusMode}
+                className="fixed bottom-4 right-4 z-50 rounded-full bg-black/20 px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-sm transition hover:bg-black/40 hover:text-white"
+              >
+                Exit
+              </button>
+            </>
+          )
         ) : (
           <div className="flex flex-col items-center py-6">
             <div className="relative flex h-56 w-56 items-center justify-center">
