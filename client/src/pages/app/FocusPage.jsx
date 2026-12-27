@@ -215,7 +215,21 @@ export function FocusPage() {
     },
   });
 
-  // Keyboard shortcuts
+  // Auto-rotate wallpaper every 45s while Focus Mode is active
+  useEffect(() => {
+    if (!focusMode) return;
+    const id = setInterval(() => {
+      setSceneId((prev) => {
+        const idx = SCENES.findIndex((s) => s.id === prev);
+        const next = SCENES[(idx + 1) % SCENES.length].id;
+        localStorage.setItem('swm-focus-scene', next);
+        return next;
+      });
+    }, 45000);
+    return () => clearInterval(id);
+  }, [focusMode]);
+
+  // Keyboard shortcuts & fullscreenchange listener
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape' && focusMode) setFocusMode(false);
@@ -235,12 +249,18 @@ export function FocusPage() {
 
   const activeScene = SCENES.find((s) => s.id === sceneId) || SCENES[2];
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
+  const exitFocusMode = () => {
+    setFocusMode(false);
+    if (document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => {});
     }
+  };
+
+  const nextScene = () => {
+    const idx = SCENES.findIndex((s) => s.id === sceneId);
+    const next = SCENES[(idx + 1) % SCENES.length].id;
+    setSceneId(next);
+    localStorage.setItem('swm-focus-scene', next);
   };
 
   return (
@@ -291,12 +311,12 @@ export function FocusPage() {
               ))}
             </select>
             <div className="flex items-center gap-2">
-              <Button variant="secondary" onClick={toggleFullscreen} className="px-3 py-1.5 text-xs">
-                Fullscreen
+              <Button variant="secondary" onClick={nextScene} className="px-3 py-1.5 text-xs">
+                Next Wallpaper
               </Button>
-              <Button variant="secondary" onClick={() => setFocusMode(false)} className="px-3 py-1.5 text-xs">
+              <Button variant="secondary" onClick={exitFocusMode} className="px-3 py-1.5 text-xs">
                 <Minimize2 className="h-3.5 w-3.5" />
-                Exit
+                Exit Focus
               </Button>
             </div>
           </div>
@@ -416,7 +436,14 @@ export function FocusPage() {
         <div className="flex flex-wrap items-center justify-center gap-3">
           {!activeSession ? (
             <Button
-              onClick={() => startMutation.mutate()}
+              onClick={() => {
+                document.documentElement.requestFullscreen?.().catch(() => {});
+                if (!ambiencePlaying) {
+                  ambienceEngine.start(ambienceSound, ambienceVolume);
+                  setAmbiencePlaying(true);
+                }
+                startMutation.mutate();
+              }}
               disabled={startMutation.isPending}
               className="px-6 py-3"
             >
@@ -436,7 +463,15 @@ export function FocusPage() {
                 </Button>
               ) : (
                 <Button
-                  onClick={() => resumeMutation.mutate(activeSession.id)}
+                  onClick={() => {
+                    setFocusMode(true);
+                    document.documentElement.requestFullscreen?.().catch(() => {});
+                    if (!ambiencePlaying) {
+                      ambienceEngine.start(ambienceSound, ambienceVolume);
+                      setAmbiencePlaying(true);
+                    }
+                    resumeMutation.mutate(activeSession.id);
+                  }}
                   disabled={resumeMutation.isPending}
                 >
                   <Play className="h-4 w-4" />
@@ -445,7 +480,10 @@ export function FocusPage() {
               )}
 
               <Button
-                onClick={() => completeMutation.mutate(activeSession.id)}
+                onClick={() => {
+                  exitFocusMode();
+                  completeMutation.mutate(activeSession.id);
+                }}
                 disabled={completeMutation.isPending}
               >
                 <Check className="h-4 w-4" />
@@ -454,7 +492,10 @@ export function FocusPage() {
 
               <Button
                 variant="secondary"
-                onClick={() => cancelMutation.mutate(activeSession.id)}
+                onClick={() => {
+                  exitFocusMode();
+                  cancelMutation.mutate(activeSession.id);
+                }}
                 disabled={cancelMutation.isPending}
               >
                 <X className="h-4 w-4" />
@@ -465,9 +506,14 @@ export function FocusPage() {
         </div>
       </Card>
 
-      {/* Study Atmosphere */}
-      {!focusMode && (
-        <Card className="flex flex-wrap items-center justify-between gap-4">
+      {/* Study Atmosphere (full-width in normal view, floating bottom-right in Focus Mode) */}
+      <Card
+        className={
+          focusMode
+            ? 'fixed bottom-5 right-5 z-50 flex w-80 max-w-[calc(100vw-2.5rem)] flex-col gap-3 border-white/15 bg-black/50 text-white shadow-soft backdrop-blur-md'
+            : 'flex flex-wrap items-center justify-between gap-4'
+        }
+      >
           <div className="flex items-center gap-3">
             <Volume2 className="h-4 w-4 text-sage-600" />
             <span className="text-sm font-semibold">Study Atmosphere</span>
@@ -518,18 +564,9 @@ export function FocusPage() {
             </Button>
           </div>
         </Card>
-      )}
 
-      {/* Study Music Player (floating in Focus Mode, inline otherwise) */}
-      <div
-        className={
-          focusMode
-            ? 'fixed bottom-4 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] shadow-soft'
-            : ''
-        }
-      >
-        <MusicPlayer />
-      </div>
+      {/* Study Music Player (hidden in Focus Mode so Study Atmosphere owns bottom-right) */}
+      {!focusMode && <MusicPlayer />}
 
       {/* Session History */}
       {!focusMode && (
