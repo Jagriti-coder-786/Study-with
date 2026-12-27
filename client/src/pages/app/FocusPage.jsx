@@ -1,0 +1,383 @@
+import { useState, useEffect, useCallback } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Play, Pause, RotateCcw, Check, X, Maximize2, Minimize2, Clock } from 'lucide-react';
+import { api } from '../../services/api';
+import { useToastStore } from '../../stores/toastStore';
+import { Card } from '../../components/ui/Card';
+import { Button } from '../../components/ui/Button';
+import { EmptyState } from '../../components/ui/EmptyState';
+
+const MODES = [
+  { id: 'pomodoro', label: 'Pomodoro', defaultSec: 25 * 60 },
+  { id: 'custom', label: 'Custom', defaultSec: 45 * 60 },
+  { id: 'stopwatch', label: 'Stopwatch', defaultSec: 0 },
+  { id: 'short_break', label: 'Short Break', defaultSec: 5 * 60 },
+  { id: 'long_break', label: 'Long Break', defaultSec: 15 * 60 },
+];
+
+function formatClock(totalSeconds) {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  if (hrs > 0) {
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function playCompletionChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.8);
+  } catch {
+    // AudioContext blocked or unsupported
+  }
+}
+
+export function FocusPage() {
+  const addToast = useToastStore((s) => s.addToast);
+  const queryClient = useQueryClient();
+
+  const [mode, setMode] = useState('pomodoro');
+  const [customMinutes, setCustomMinutes] = useState(45);
+  const [subjectId, setSubjectId] = useState('');
+  const [taskId, setTaskId] = useState('');
+  const [notes, setNotes] = useState('');
+  const [focusMode, setFocusMode] = useState(false);
+  const [nowMs, setNowMs] = useState(Date.now());
+
+  const activeQuery = useQuery({
+    queryKey: ['sessions', 'active'],
+    queryFn: async () => (await api.get('/sessions/active')).data.data.session,
+  });
+
+  const historyQuery = useQuery({
+    queryKey: ['sessions', 'history'],
+    queryFn: async () => (await api.get('/sessions/history')).data.data.sessions,
+  });
+
+  const subjectsQuery = useQuery({
+    queryKey: ['subjects'],
+    queryFn: async () => (await api.get('/subjects')).data.data.subjects,
+  });
+
+  const tasksQuery = useQuery({
+    queryKey: ['tasks', 'pending'],
+    queryFn: async () => (await api.get('/tasks?status=pending')).data.data.tasks,
+  });
+
+  const activeSession = activeQuery.data;
+
+  // Timestamp-based tick (only drives UI re-render; math uses Date.now())
+  useEffect(() => {
+    if (!activeSession || activeSession.status !== 'running') return;
+    const id = setInterval(() => setNowMs(Date.now()), 500);
+    return () => clearInterval(id);
+  }, [activeSession]);
+
+  const computeElapsedSeconds = useCallback(
+    (session) => {
+      if (!session) return 0;
+      const startMs = new Date(session.startedAt).getTime();
+      const refMs =
+        session.status === 'paused' && session.pauseHistory?.length
+          ? new Date(session.pauseHistory[session.pauseHistory.length - 1].pausedAt).getTime()
+          : nowMs;
+      const totalSec = Math.max(0, Math.floor((refMs - startMs) / 1000));
+      return Math.max(0, totalSec - (session.pausedDurationSeconds || 0));
+    },
+    [nowMs]
+  );
+
+  const startMutation = useMutation({
+    mutationFn: async () => {
+      const plannedDurationSeconds =
+        mode === 'custom'
+          ? customMinutes * 60
+          : MODES.find((m) => m.id === mode)?.defaultSec ?? 1500;
+      return (
+        await api.post('/sessions/start', {
+          timerMode: mode,
+          plannedDurationSeconds,
+          subjectId: subjectId || null,
+          taskId: taskId || null,
+          notes,
+        })
+      ).data.data.session;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['sessions', 'active'] });
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    },
+    onError: (err) => {
+      addToast({
+        type: 'error',
+        title: 'Could not start session',
+        description: err.response?.data?.message || 'Please try again',
+      });
+    },
+  });
+
+  const pauseMutation = useMutation({
+    mutationFn: async (id) => (await api.post(`/sessions/${id}/pause`)).data.data.session,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['sessions', 'active'] }),
+  });
+
+  const resumeMutation = useMutation({
+    mutationFn: async (id) => (await api.post(`/sessions/${id}/resume`)).data.data.session,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['sessions', 'active'] }),
+  });
+
+  const completeMutation = useMutation({
+    mutationFn: async (id) => (await api.post(`/sessions/${id}/complete`, { notes })).data.data.session,
+    onSuccess: () => {
+      playCompletionChime();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Study With Me', { body: 'Focus session completed!' });
+      }
+      addToast({ type: 'success', title: 'Session completed!' });
+      queryClient.invalidateQueries({ queryKey: ['sessions'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: async (id) => (await api.post(`/sessions/${id}/cancel`)).data.data.session,
+    onSuccess: () => {
+      addToast({ type: 'info', title: 'Session cancelled' });
+      queryClient.invalidateQueries({ queryKey: ['sessions'] });
+    },
+  });
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' && focusMode) setFocusMode(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [focusMode]);
+
+  const elapsed = computeElapsedSeconds(activeSession);
+  const displaySeconds = activeSession
+    ? activeSession.timerMode === 'stopwatch'
+      ? elapsed
+      : Math.max(0, (activeSession.plannedDurationSeconds || 0) - elapsed)
+    : mode === 'custom'
+    ? customMinutes * 60
+    : MODES.find((m) => m.id === mode)?.defaultSec ?? 1500;
+
+  return (
+    <div
+      className={
+        focusMode
+          ? 'fixed inset-0 z-50 flex flex-col items-center justify-center bg-canvas p-6 dark:bg-canvas-dark'
+          : 'mx-auto max-w-5xl space-y-6'
+      }
+    >
+      {!focusMode && (
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Focus Timer</h1>
+            <p className="mt-1 text-sm text-ink-muted dark:text-ink-darkMuted">
+              Timestamp-accurate sessions persisted to MongoDB.
+            </p>
+          </div>
+          <Button variant="secondary" onClick={() => setFocusMode(true)}>
+            <Maximize2 className="h-4 w-4" />
+            Focus Mode
+          </Button>
+        </div>
+      )}
+
+      <Card className={focusMode ? 'w-full max-w-xl text-center shadow-soft' : 'text-center'}>
+        {focusMode && (
+          <div className="mb-4 flex justify-end">
+            <Button variant="secondary" onClick={() => setFocusMode(false)}>
+              <Minimize2 className="h-4 w-4" />
+              Exit Focus Mode
+            </Button>
+          </div>
+        )}
+
+        {/* Mode Selector */}
+        {!activeSession && (
+          <div className="mb-6 flex flex-wrap justify-center gap-2">
+            {MODES.map((m) => (
+              <button
+                key={m.id}
+                onClick={() => setMode(m.id)}
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  mode === m.id
+                    ? 'bg-sage-600 text-white'
+                    : 'bg-surface-muted text-ink-muted hover:text-ink dark:bg-surface-darkMuted dark:text-ink-darkMuted'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {!activeSession && mode === 'custom' && (
+          <div className="mb-4 flex items-center justify-center gap-2 text-sm">
+            <label htmlFor="custom-mins" className="text-ink-muted dark:text-ink-darkMuted">
+              Minutes:
+            </label>
+            <input
+              id="custom-mins"
+              type="number"
+              min={1}
+              max={240}
+              value={customMinutes}
+              onChange={(e) => setCustomMinutes(Math.max(1, Number(e.target.value) || 1))}
+              className="input-base w-24 text-center"
+            />
+          </div>
+        )}
+
+        {/* Clock Display */}
+        <div className="py-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-sage-600 dark:text-sage-300">
+            {activeSession ? activeSession.timerMode.replace('_', ' ') : mode.replace('_', ' ')}
+          </p>
+          <p className="mt-2 text-6xl font-bold tabular-nums tracking-tight sm:text-7xl">
+            {formatClock(displaySeconds)}
+          </p>
+        </div>
+
+        {/* Subject & Task Selectors */}
+        {!activeSession && !focusMode && (
+          <div className="mx-auto mb-6 grid max-w-lg gap-3 sm:grid-cols-2">
+            <select
+              aria-label="Select subject"
+              className="input-base"
+              value={subjectId}
+              onChange={(e) => setSubjectId(e.target.value)}
+            >
+              <option value="">No subject</option>
+              {(subjectsQuery.data || []).map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Select task"
+              className="input-base"
+              value={taskId}
+              onChange={(e) => setTaskId(e.target.value)}
+            >
+              <option value="">No linked task</option>
+              {(tasksQuery.data || []).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {/* Controls */}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {!activeSession ? (
+            <Button
+              onClick={() => startMutation.mutate()}
+              disabled={startMutation.isPending}
+              className="px-6 py-3"
+            >
+              <Play className="h-4 w-4" />
+              Start Session
+            </Button>
+          ) : (
+            <>
+              {activeSession.status === 'running' ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => pauseMutation.mutate(activeSession.id)}
+                  disabled={pauseMutation.isPending}
+                >
+                  <Pause className="h-4 w-4" />
+                  Pause
+                </Button>
+              ) : (
+                <Button
+                  onClick={() => resumeMutation.mutate(activeSession.id)}
+                  disabled={resumeMutation.isPending}
+                >
+                  <Play className="h-4 w-4" />
+                  Resume
+                </Button>
+              )}
+
+              <Button
+                onClick={() => completeMutation.mutate(activeSession.id)}
+                disabled={completeMutation.isPending}
+              >
+                <Check className="h-4 w-4" />
+                Complete
+              </Button>
+
+              <Button
+                variant="secondary"
+                onClick={() => cancelMutation.mutate(activeSession.id)}
+                disabled={cancelMutation.isPending}
+              >
+                <X className="h-4 w-4" />
+                Cancel
+              </Button>
+            </>
+          )}
+        </div>
+      </Card>
+
+      {/* Session History */}
+      {!focusMode && (
+        <Card>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-base font-semibold">Session History</h2>
+            <RotateCcw className="h-4 w-4 text-ink-muted" />
+          </div>
+          {(historyQuery.data || []).length === 0 ? (
+            <EmptyState
+              icon={Clock}
+              title="No completed sessions yet"
+              description="Start a focus timer above to record your first session."
+            />
+          ) : (
+            <div className="divide-y divide-border dark:divide-border-dark">
+              {(historyQuery.data || []).map((s) => (
+                <div key={s.id} className="flex items-center justify-between py-3 text-sm">
+                  <div>
+                    <p className="font-medium capitalize">
+                      {s.timerMode.replace('_', ' ')} ({s.status})
+                    </p>
+                    <p className="text-xs text-ink-muted dark:text-ink-darkMuted">
+                      {new Date(s.startedAt).toLocaleString()}
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-sage-50 px-2.5 py-1 text-xs font-medium text-sage-700 dark:bg-sage-700/20 dark:text-sage-200">
+                    {Math.round((s.focusedDurationSeconds || 0) / 60)} min
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+    </div>
+  );
+}
