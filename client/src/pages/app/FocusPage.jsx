@@ -94,6 +94,7 @@ export function FocusPage() {
   const [taskId, setTaskId] = useState('');
   const [notes, setNotes] = useState('');
   const [focusMode, setFocusMode] = useState(false);
+  const [showControls, setShowControls] = useState(false);
   const [sceneId, setSceneId] = useState(() => localStorage.getItem('swm-focus-scene') || 'misty_mountains');
   const [nowMs, setNowMs] = useState(Date.now());
   const [ambienceSound, setAmbienceSound] = useState('rain');
@@ -224,10 +225,18 @@ export function FocusPage() {
     return () => clearInterval(id);
   }, [focusMode]);
 
-  // Keyboard shortcuts & fullscreenchange listener
+  // Keyboard shortcuts: ESC reveals controls in Focus Mode; F hides them
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape' && focusMode) setFocusMode(false);
+      if (!focusMode) return;
+      if (e.key === 'Escape') {
+        setShowControls(true);
+      } else if (
+        (e.key === 'f' || e.key === 'F') &&
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
+      ) {
+        setShowControls(false);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -303,7 +312,7 @@ export function FocusPage() {
             : 'card-base relative overflow-hidden p-6 text-center transition-all duration-200 hover:border-sage-300/70 hover:shadow-soft dark:hover:border-sage-700/60'
         }
       >
-        {focusMode && (
+        {focusMode && showControls && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <select
               aria-label="Select focus scene"
@@ -368,63 +377,63 @@ export function FocusPage() {
           </div>
         )}
 
-        {/* Clock Display with Circular Progress Ring */}
-        <div className="flex flex-col items-center py-6">
-          <div
-            className={`relative flex items-center justify-center ${
-              focusMode ? 'h-72 w-72 sm:h-80 sm:w-80' : 'h-56 w-56'
-            }`}
-          >
-            <svg
-              className="h-full w-full -rotate-90 drop-shadow-[0_0_16px_rgba(163,228,184,0.35)]"
-              viewBox="0 0 120 120"
-            >
-              <defs>
-                <linearGradient id="timerMintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#A3E4B8" />
-                  <stop offset="100%" stopColor="#538262" />
-                </linearGradient>
-              </defs>
-              <circle
-                cx="60"
-                cy="60"
-                r="54"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="4"
-                className={focusMode ? 'text-white/15' : 'text-surface-muted dark:text-surface-darkMuted'}
-              />
-              <circle
-                cx="60"
-                cy="60"
-                r="54"
-                fill="none"
-                stroke="url(#timerMintGrad)"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                strokeDasharray={339.292}
-                strokeDashoffset={
-                  activeSession && activeSession.plannedDurationSeconds > 0
-                    ? 339.292 * (1 - displaySeconds / activeSession.plannedDurationSeconds)
-                    : 0
-                }
-                className="transition-all duration-500"
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <p className="text-xs font-semibold uppercase tracking-widest text-sage-300">
-                {activeSession ? activeSession.timerMode.replace('_', ' ') : mode.replace('_', ' ')}
-              </p>
-              <p
-                className={`mt-1 font-bold tabular-nums tracking-tight ${
-                  focusMode ? 'text-6xl sm:text-7xl' : 'text-5xl'
-                }`}
+        {/* Clock Display */}
+        {focusMode ? (
+          <div className="flex items-center justify-center py-8">
+            <p className="select-none text-[clamp(80px,12vw,180px)] font-semibold leading-none tracking-[0.12em] text-white tabular-nums [text-shadow:0_2px_15px_rgba(0,0,0,0.15)]">
+              {formatClock(displaySeconds).split('').join(' ')}
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center py-6">
+            <div className="relative flex h-56 w-56 items-center justify-center">
+              <svg
+                className="h-full w-full -rotate-90 drop-shadow-[0_0_16px_rgba(163,228,184,0.35)]"
+                viewBox="0 0 120 120"
               >
-                {formatClock(displaySeconds)}
-              </p>
+                <defs>
+                  <linearGradient id="timerMintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#A3E4B8" />
+                    <stop offset="100%" stopColor="#538262" />
+                  </linearGradient>
+                </defs>
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="54"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  className="text-surface-muted dark:text-surface-darkMuted"
+                />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="54"
+                  fill="none"
+                  stroke="url(#timerMintGrad)"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                  strokeDasharray={339.292}
+                  strokeDashoffset={
+                    activeSession && activeSession.plannedDurationSeconds > 0
+                      ? 339.292 * (1 - displaySeconds / activeSession.plannedDurationSeconds)
+                      : 0
+                  }
+                  className="transition-all duration-500"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <p className="text-xs font-semibold uppercase tracking-widest text-sage-300">
+                  {activeSession ? activeSession.timerMode.replace('_', ' ') : mode.replace('_', ' ')}
+                </p>
+                <p className="mt-1 text-5xl font-bold tabular-nums tracking-tight">
+                  {formatClock(displaySeconds)}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Subject & Task Selectors */}
         {!activeSession && !focusMode && (
@@ -459,8 +468,12 @@ export function FocusPage() {
           </div>
         )}
 
-        {/* Controls */}
-        <div className="flex flex-wrap items-center justify-center gap-3">
+        {/* Controls (hidden in Focus Mode unless ESC pressed) */}
+        <div
+          className={`flex flex-wrap items-center justify-center gap-3 ${
+            focusMode && !showControls ? 'pointer-events-none hidden' : ''
+          }`}
+        >
           {!activeSession ? (
             <Button
               onClick={() => {
@@ -533,11 +546,13 @@ export function FocusPage() {
         </div>
       </div>
 
-      {/* Study Atmosphere (card in normal view, bare floating row underneath in Focus Mode) */}
+      {/* Study Atmosphere (hidden in Focus Mode unless ESC pressed; never unmounted) */}
       <div
         className={
           focusMode
-            ? 'mt-8 flex flex-wrap items-center justify-center gap-3 text-white/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]'
+            ? showControls
+              ? 'mt-8 flex flex-wrap items-center justify-center gap-3 text-white/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]'
+              : 'pointer-events-none hidden'
             : 'card-base relative flex flex-wrap items-center justify-between gap-4 overflow-hidden p-6 transition-all duration-200 hover:border-sage-300/70 hover:shadow-soft dark:hover:border-sage-700/60'
         }
       >
