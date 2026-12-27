@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, animate } from 'framer-motion';
 import { Clock, CheckCircle2, Flame, Target, CalendarDays, Users, ArrowRight } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuthStore } from '../../stores/authStore';
@@ -12,6 +12,19 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { FormField, Input } from '../../components/ui/FormField';
+
+function AnimatedNumber({ value, decimals = 0 }) {
+  const [display, setDisplay] = useState(0);
+  useEffect(() => {
+    const controls = animate(0, Number(value) || 0, {
+      duration: 0.7,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setDisplay(v),
+    });
+    return () => controls.stop();
+  }, [value]);
+  return <>{decimals > 0 ? display.toFixed(decimals) : Math.round(display)}</>;
+}
 
 export function DashboardPage() {
   const user = useAuthStore((s) => s.user);
@@ -120,7 +133,7 @@ export function DashboardPage() {
                 <Clock className="h-4 w-4 text-sage-600" />
               </div>
               <p className="mt-2 text-2xl font-bold tabular-nums">
-                {overview?.todayHours ?? 0} hrs
+                <AnimatedNumber value={overview?.todayHours ?? 0} decimals={1} /> hrs
               </p>
               <p className="mt-1 text-xs text-ink-muted dark:text-ink-darkMuted">
                 {overview?.todayMinutes ?? 0} minutes logged today
@@ -133,7 +146,7 @@ export function DashboardPage() {
                 <CheckCircle2 className="h-4 w-4 text-sage-600" />
               </div>
               <p className="mt-2 text-2xl font-bold tabular-nums">
-                {overview?.completedSessions ?? 0}
+                <AnimatedNumber value={overview?.completedSessions ?? 0} />
               </p>
               <p className="mt-1 text-xs text-ink-muted dark:text-ink-darkMuted">
                 All-time focus sessions
@@ -146,27 +159,51 @@ export function DashboardPage() {
                 <Flame className="h-4 w-4 text-sage-600" />
               </div>
               <p className="mt-2 text-2xl font-bold tabular-nums">
-                {overview?.currentStreak ?? 0} days
+                <AnimatedNumber value={overview?.currentStreak ?? 0} /> days
               </p>
               <p className="mt-1 text-xs text-ink-muted dark:text-ink-darkMuted">
                 Consecutive UTC study days
               </p>
             </Card>
 
-            <Card>
-              <div className="flex items-center justify-between text-xs font-medium text-ink-muted dark:text-ink-darkMuted">
-                <span>Daily Goal</span>
-                <Target className="h-4 w-4 text-sage-600" />
+            <Card className="flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted dark:text-ink-darkMuted">
+                  <Target className="h-4 w-4 text-sage-600" />
+                  <span>Daily Goal</span>
+                </div>
+                <p className="mt-2 text-2xl font-bold tabular-nums">
+                  <AnimatedNumber value={overview?.dailyGoal?.progressPercent ?? 0} />%
+                </p>
               </div>
-              <p className="mt-2 text-2xl font-bold tabular-nums">
-                {overview?.dailyGoal?.progressPercent ?? 0}%
-              </p>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted dark:bg-surface-darkMuted">
-                <div
-                  className="h-full rounded-full bg-sage-600 transition-all"
-                  style={{ width: `${overview?.dailyGoal?.progressPercent ?? 0}%` }}
+              <svg className="h-14 w-14 -rotate-90" viewBox="0 0 48 48">
+                <circle
+                  cx="24"
+                  cy="24"
+                  r="20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  className="text-surface-muted dark:text-surface-darkMuted"
                 />
-              </div>
+                <motion.circle
+                  cx="24"
+                  cy="24"
+                  r="20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeDasharray={125.66}
+                  initial={{ strokeDashoffset: 125.66 }}
+                  animate={{
+                    strokeDashoffset:
+                      125.66 * (1 - (overview?.dailyGoal?.progressPercent ?? 0) / 100),
+                  }}
+                  transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-sage-600 dark:text-sage-400"
+                />
+              </svg>
             </Card>
           </>
         )}
@@ -191,8 +228,10 @@ export function DashboardPage() {
                       {d.hours}h
                     </span>
                     <div className="flex h-28 w-full items-end rounded-lg bg-surface-muted p-1 dark:bg-surface-darkMuted">
-                      <div
-                        style={{ height: `${Math.max(4, heightPct)}%` }}
+                      <motion.div
+                        initial={{ height: '0%' }}
+                        animate={{ height: `${Math.max(4, heightPct)}%` }}
+                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                         className="w-full rounded-md bg-sage-600/85 dark:bg-sage-400/80"
                       />
                     </div>
