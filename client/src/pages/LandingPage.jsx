@@ -74,12 +74,16 @@ export function LandingPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-canvas text-ink dark:bg-canvas-dark dark:text-ink-dark">
-      {/* Subtle Ambient Background Glow */}
+      {/* Subtle Animated Ambient Background Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[520px] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[560px] overflow-hidden"
       >
-        <div className="mx-auto h-full max-w-5xl bg-[radial-gradient(ellipse_at_top,rgba(83,130,98,0.16),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(116,161,129,0.14),transparent_65%)]" />
+        <motion.div
+          animate={{ y: [0, -14, 0], opacity: [0.85, 1, 0.85] }}
+          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          className="mx-auto h-full max-w-5xl bg-[radial-gradient(ellipse_at_top,rgba(83,130,98,0.18),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(116,161,129,0.16),transparent_65%)]"
+        />
       </div>
 
       {/* 1. Responsive Navigation */}
@@ -93,15 +97,19 @@ export function LandingPage() {
           </Link>
 
           <nav className="hidden items-center gap-6 text-sm text-ink-muted dark:text-ink-darkMuted md:flex">
-            <a href="#features" className="transition-colors hover:text-ink dark:hover:text-ink-dark">
-              Features
-            </a>
-            <a href="#how-it-works" className="transition-colors hover:text-ink dark:hover:text-ink-dark">
-              How It Works
-            </a>
-            <a href="#previews" className="transition-colors hover:text-ink dark:hover:text-ink-dark">
-              Previews
-            </a>
+            {[
+              { href: '#features', label: 'Features' },
+              { href: '#how-it-works', label: 'How It Works' },
+              { href: '#previews', label: 'Previews' },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="relative py-1 transition-colors hover:text-ink dark:hover:text-ink-dark after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-sage-500 after:transition-all after:duration-200 hover:after:w-full"
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
