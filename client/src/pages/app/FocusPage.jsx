@@ -291,7 +291,7 @@ export function FocusPage() {
     >
       {focusMode && !spotifyFullscreen && (
         <>
-          <span className="fixed left-[6%] top-[8%] z-50 select-none whitespace-nowrap font-['Cormorant_Garamond',serif] text-2xl font-medium tracking-[0.10em] text-[#F8F5EE]/70 [text-shadow:0_2px_10px_rgba(0,0,0,0.25)] sm:text-[32px]">
+          <span className="fixed bottom-[5.5%] left-[5%] z-50 select-none whitespace-nowrap font-['Cormorant_Garamond',serif] text-xl font-medium tracking-[0.10em] text-[#F8F5EE]/70 [text-shadow:0_2px_10px_rgba(0,0,0,0.25)] sm:text-[30px]">
             rienvastudy
           </span>
           <video
