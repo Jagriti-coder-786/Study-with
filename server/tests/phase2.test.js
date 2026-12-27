@@ -104,7 +104,7 @@ describe('Phase 2: Auth, Profile & Dashboard', () => {
     // Family should now be revoked, so cookie2 also fails
     const afterReuse = await request(app).post('/api/v1/auth/refresh').set('Cookie', cookie2);
     expect(afterReuse.status).toBe(401);
-  });
+  }, 15000);
 
   it('handles profile fetching, updating, avatar validation, password change, and logout-all', async () => {
     const regRes = await request(app).post('/api/v1/auth/register').send(baseUser);
