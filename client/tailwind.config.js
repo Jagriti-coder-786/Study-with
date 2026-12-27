@@ -6,42 +6,42 @@ export default {
     extend: {
       colors: {
         canvas: {
-          DEFAULT: '#FAF9F6',
-          dark: '#141615',
+          DEFAULT: '#F7F1E8', // Cozy Aesthetic Warm Cream
+          dark: '#101311', // Premium Dark Background
         },
         surface: {
-          DEFAULT: '#FFFFFF',
-          muted: '#F3F1EC',
-          dark: '#1C1F1D',
-          darkMuted: '#242825',
+          DEFAULT: '#FFFDF9',
+          muted: '#EDE2D3', // Cozy Aesthetic Soft Beige
+          dark: '#191E1B', // Premium Dark Surface
+          darkMuted: '#222923', // Premium Dark Elevated Surface
         },
         ink: {
-          DEFAULT: '#1E2421',
-          muted: '#5C6660',
-          dark: '#ECEFEA',
-          darkMuted: '#9CA6A0',
+          DEFAULT: '#40382F', // Cozy Aesthetic Dark Warm Text
+          muted: '#6B705C', // Cozy Aesthetic Muted Olive
+          dark: '#F4F6F3', // Premium Dark Main Text
+          darkMuted: '#A0AAA2', // Premium Dark Muted Text
         },
         sage: {
           50: '#F2F6F3',
           100: '#E1EBE3',
           200: '#C5D9CA',
-          300: '#9EC0A7',
-          400: '#74A181',
-          500: '#538262',
-          600: '#3F674C',
-          700: '#33523E',
+          300: '#A3E4B8', // Premium Dark Primary Accent
+          400: '#79B99A', // Premium Dark Secondary Accent
+          500: '#A3B18A', // Cozy Aesthetic Sage Green
+          600: '#538262',
+          700: '#8B6F5C', // Cozy Aesthetic Mocha Brown accent
         },
         border: {
-          DEFAULT: '#E5E2DC',
-          dark: '#2D322F',
+          DEFAULT: '#E2D6C5',
+          dark: '#28302A',
         },
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        soft: '0 2px 12px -2px rgba(30, 36, 33, 0.06)',
-        card: '0 1px 3px 0 rgba(30, 36, 33, 0.05), 0 1px 2px -1px rgba(30, 36, 33, 0.03)',
+        soft: '0 4px 16px -2px rgba(64, 56, 47, 0.08)',
+        card: '0 1px 3px 0 rgba(64, 56, 47, 0.05), 0 1px 2px -1px rgba(64, 56, 47, 0.03)',
       },
     },
   },

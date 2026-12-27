@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { Shield, LogOut } from 'lucide-react';
+import { Shield, LogOut, Palette } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuthStore } from '../../stores/authStore';
+import { useThemeStore } from '../../stores/themeStore';
 import { useToastStore } from '../../stores/toastStore';
 import { Card } from '../../components/ui/Card';
 import { FormField, Input } from '../../components/ui/FormField';
@@ -11,6 +12,7 @@ import { Button } from '../../components/ui/Button';
 
 export function ProfilePage() {
   const { user, setUser, clearAuth } = useAuthStore();
+  const { theme, setTheme } = useThemeStore();
   const addToast = useToastStore((s) => s.addToast);
   const navigate = useNavigate();
 
@@ -149,6 +151,57 @@ export function ProfilePage() {
           >
             Save Avatar
           </Button>
+        </div>
+      </Card>
+
+      {/* Theme Switcher */}
+      <Card>
+        <div className="mb-4 flex items-center gap-2">
+          <Palette className="h-4 w-4 text-sage-600" />
+          <h2 className="text-base font-semibold">Visual Theme</h2>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => {
+              setTheme('light');
+              updateProfileMutation.mutate({ preferences: { theme: 'light' } });
+            }}
+            className={`rounded-xl border p-4 text-left transition-all ${
+              theme === 'light'
+                ? 'border-sage-600 ring-2 ring-sage-500/30'
+                : 'border-border dark:border-border-dark'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold">Cozy Aesthetic</span>
+              <span className="h-4 w-4 rounded-full bg-[#F7F1E8] border border-[#8B6F5C]" />
+            </div>
+            <p className="mt-1 text-xs text-ink-muted dark:text-ink-darkMuted">
+              Warm cream, soft beige, mocha & sage green.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setTheme('dark');
+              updateProfileMutation.mutate({ preferences: { theme: 'dark' } });
+            }}
+            className={`rounded-xl border p-4 text-left transition-all ${
+              theme === 'dark'
+                ? 'border-sage-400 ring-2 ring-sage-400/30'
+                : 'border-border dark:border-border-dark'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold">Premium Dark</span>
+              <span className="h-4 w-4 rounded-full bg-[#101311] border border-[#A3E4B8]" />
+            </div>
+            <p className="mt-1 text-xs text-ink-muted dark:text-ink-darkMuted">
+              Deep charcoal surfaces with mint & sage accents.
+            </p>
+          </button>
         </div>
       </Card>
 
