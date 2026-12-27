@@ -291,7 +291,7 @@ export function FocusPage() {
     >
       {focusMode && !spotifyFullscreen && (
         <>
-          <span className="fixed bottom-[5.5%] left-[5%] z-50 select-none whitespace-nowrap font-['Cormorant_Garamond',serif] text-xl font-medium tracking-[0.10em] text-[#F8F5EE]/70 [text-shadow:0_2px_10px_rgba(0,0,0,0.25)] sm:text-[30px]">
+          <span className="fixed bottom-[5.5%] right-[5%] z-50 select-none whitespace-nowrap font-['Cormorant_Garamond',serif] text-xl font-medium tracking-[0.10em] text-[#F8F5EE]/70 [text-shadow:0_2px_10px_rgba(0,0,0,0.25)] sm:text-[30px]">
             rienvastudy
           </span>
           <video
@@ -406,7 +406,7 @@ export function FocusPage() {
               <button
                 type="button"
                 onClick={exitFocusMode}
-                className="fixed bottom-4 right-4 z-50 rounded-full bg-black/20 px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-sm transition hover:bg-black/40 hover:text-white"
+                className="fixed bottom-4 left-4 z-50 rounded-full bg-black/20 px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-sm transition hover:bg-black/40 hover:text-white"
               >
                 Exit
               </button>
