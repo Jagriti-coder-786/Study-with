@@ -248,14 +248,45 @@ export function FocusPage() {
           </div>
         )}
 
-        {/* Clock Display */}
-        <div className="py-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-sage-600 dark:text-sage-300">
-            {activeSession ? activeSession.timerMode.replace('_', ' ') : mode.replace('_', ' ')}
-          </p>
-          <p className="mt-2 text-6xl font-bold tabular-nums tracking-tight sm:text-7xl">
-            {formatClock(displaySeconds)}
-          </p>
+        {/* Clock Display with Circular Progress Ring */}
+        <div className="flex flex-col items-center py-6">
+          <div className="relative flex h-56 w-56 items-center justify-center">
+            <svg className="h-full w-full -rotate-90" viewBox="0 0 120 120">
+              <circle
+                cx="60"
+                cy="60"
+                r="54"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4"
+                className="text-surface-muted dark:text-surface-darkMuted"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="54"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeDasharray={339.292}
+                strokeDashoffset={
+                  activeSession && activeSession.plannedDurationSeconds > 0
+                    ? 339.292 * (1 - displaySeconds / activeSession.plannedDurationSeconds)
+                    : 0
+                }
+                className="text-sage-600 transition-all duration-500 dark:text-sage-400"
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <p className="text-xs font-semibold uppercase tracking-wider text-sage-600 dark:text-sage-300">
+                {activeSession ? activeSession.timerMode.replace('_', ' ') : mode.replace('_', ' ')}
+              </p>
+              <p className="mt-1 text-5xl font-bold tabular-nums tracking-tight">
+                {formatClock(displaySeconds)}
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Subject & Task Selectors */}

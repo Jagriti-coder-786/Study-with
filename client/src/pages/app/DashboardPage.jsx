@@ -74,7 +74,8 @@ export function DashboardPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Welcome back, {user?.fullName?.split(' ')[0] || 'Student'}
+            Welcome back,{' '}
+            {(user?.fullName?.split(' ')[0] || 'Student').replace(/^./, (c) => c.toUpperCase())}
           </h1>
           <p className="mt-1 text-sm text-ink-muted dark:text-ink-darkMuted">{todayLabel}</p>
         </div>
@@ -249,7 +250,7 @@ export function DashboardPage() {
         ) : activities.length === 0 ? (
           <EmptyState
             icon={Clock}
-            title="No study sessions yet"
+            title="Your study journey starts here"
             description="Complete your first focus session to see your real study history and streaks here."
             action={
               <Link to="/app/focus" className="btn-primary">

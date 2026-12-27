@@ -80,7 +80,7 @@ describe('Frontend Vitest Suite', () => {
     });
 
     renderWithProviders(<DashboardPage />);
-    expect(await screen.findByText(/No study sessions yet/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Your study journey starts here/i)).toBeInTheDocument();
   });
 
   it('renders FocusPage, PlannerPage, StudyRoomsPage, AnalyticsPage, and SocialPage', () => {

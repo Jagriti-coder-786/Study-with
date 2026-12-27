@@ -76,7 +76,7 @@ export function RegisterPage() {
           <Input
             id="reg-name"
             type="text"
-            placeholder="Alex Rivera"
+            placeholder="Ruhi Singh"
             value={form.fullName}
             error={errors.fullName}
             onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -87,7 +87,7 @@ export function RegisterPage() {
           <Input
             id="reg-username"
             type="text"
-            placeholder="alex_rivera"
+            placeholder="ruhi_singh"
             value={form.username}
             error={errors.username}
             onChange={(e) => setForm({ ...form, username: e.target.value })}
