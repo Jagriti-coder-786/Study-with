@@ -33,6 +33,15 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 });
 
+Object.defineProperty(globalThis, 'IntersectionObserver', {
+  writable: true,
+  value: class IntersectionObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+});
+
 afterEach(() => {
   cleanup();
 });
