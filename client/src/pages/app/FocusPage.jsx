@@ -296,11 +296,11 @@ export function FocusPage() {
         </div>
       )}
 
-      <Card
+      <div
         className={
           focusMode
-            ? 'w-full max-w-xl rounded-3xl border border-white/20 bg-black/20 p-8 text-center text-white shadow-2xl backdrop-blur-xl sm:p-10'
-            : 'text-center'
+            ? 'w-full max-w-xl text-center text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]'
+            : 'card-base relative overflow-hidden p-6 text-center transition-all duration-200 hover:border-sage-300/70 hover:shadow-soft dark:hover:border-sage-700/60'
         }
       >
         {focusMode && (
@@ -531,14 +531,14 @@ export function FocusPage() {
             </>
           )}
         </div>
-      </Card>
+      </div>
 
-      {/* Study Atmosphere (full-width in normal view, separate floating glass card underneath in Focus Mode) */}
-      <Card
+      {/* Study Atmosphere (card in normal view, bare floating row underneath in Focus Mode) */}
+      <div
         className={
           focusMode
-            ? 'mt-6 flex w-full max-w-md flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/20 bg-black/20 px-5 py-3.5 text-white shadow-soft backdrop-blur-xl'
-            : 'flex flex-wrap items-center justify-between gap-4'
+            ? 'mt-8 flex flex-wrap items-center justify-center gap-3 text-white/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]'
+            : 'card-base relative flex flex-wrap items-center justify-between gap-4 overflow-hidden p-6 transition-all duration-200 hover:border-sage-300/70 hover:shadow-soft dark:hover:border-sage-700/60'
         }
       >
           <div className="flex items-center gap-3">
@@ -590,7 +590,7 @@ export function FocusPage() {
               {ambiencePlaying ? 'Mute' : 'Play'}
             </Button>
           </div>
-        </Card>
+        </div>
 
       {/* Study Music Player (hidden in Focus Mode so Study Atmosphere owns bottom-right) */}
       {!focusMode && <MusicPlayer />}
