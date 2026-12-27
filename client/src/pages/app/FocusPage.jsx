@@ -291,9 +291,6 @@ export function FocusPage() {
     >
       {focusMode && !spotifyFullscreen && (
         <>
-          <span className="fixed left-6 top-5 z-50 select-none text-sm font-medium tracking-[0.14em] text-white/90 [text-shadow:0_2px_10px_rgba(0,0,0,0.4)]">
-            𝚛𝚒𝚎𝚗𝚟𝚊𝚜𝚝𝚞𝚍𝚢
-          </span>
           <video
             key={activeScene.id}
             src={activeScene.video}
@@ -398,7 +395,10 @@ export function FocusPage() {
         {focusMode ? (
           !spotifyFullscreen && (
             <>
-              <div className="flex w-full items-center justify-center py-8">
+              <p className="mb-4 select-none text-center font-['Cormorant_Garamond',serif] text-3xl font-medium tracking-[0.08em] text-[#F8F5EE] [text-shadow:0_2px_12px_rgba(0,0,0,0.35)] sm:text-[40px]">
+                rienvastudy
+              </p>
+              <div className="flex w-full items-center justify-center py-4">
                 <p className="flex flex-row flex-nowrap items-center justify-center whitespace-nowrap select-none text-[clamp(64px,7vw,110px)] font-semibold leading-none tracking-[0.10em] text-white tabular-nums [text-shadow:0_2px_15px_rgba(0,0,0,0.2)]">
                   {formatClock(displaySeconds).split('').join(' ')}
                 </p>

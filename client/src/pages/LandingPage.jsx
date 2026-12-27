@@ -93,7 +93,9 @@ export function LandingPage() {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage-600 font-semibold text-white shadow-soft">
               R
             </div>
-            <span className="text-lg font-semibold tracking-[0.12em]">𝚛𝚒𝚎𝚗𝚟𝚊𝚜𝚝𝚞𝚍𝚢</span>
+            <span className="font-['Cormorant_Garamond',serif] text-2xl font-medium tracking-[0.08em]">
+              rienvastudy
+            </span>
           </Link>
 
           <nav className="hidden items-center gap-6 text-sm text-ink-muted dark:text-ink-darkMuted md:flex">
