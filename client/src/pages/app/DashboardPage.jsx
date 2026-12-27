@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Clock, CheckCircle2, Flame, Target, CalendarDays, Users, ArrowRight } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuthStore } from '../../stores/authStore';
@@ -69,7 +70,12 @@ export function DashboardPage() {
   });
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
+      className="mx-auto max-w-6xl space-y-6"
+    >
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -305,6 +311,6 @@ export function DashboardPage() {
           </div>
         </form>
       </Modal>
-    </div>
+    </motion.div>
   );
 }
