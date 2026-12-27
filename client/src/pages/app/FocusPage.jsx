@@ -11,43 +11,38 @@ import { EmptyState } from '../../components/ui/EmptyState';
 
 const SCENES = [
   {
-    id: 'rainy_window',
-    label: 'Cozy Rainy Window',
+    id: 'misty_mountains',
+    label: 'Misty Mountains',
+    video: '/wallpapers/misty-mountains.mp4',
+    image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80',
     bg: 'bg-gradient-to-br from-[#1b262c] via-[#26383f] to-[#12181b]',
   },
   {
-    id: 'study_desk',
-    label: 'Warm Study Desk',
-    bg: 'bg-gradient-to-br from-[#2d241e] via-[#3d3027] to-[#1a1512]',
+    id: 'rain_window',
+    label: 'Forest Rain',
+    video: '/wallpapers/forest-rain.mp4',
+    image: 'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=1920&q=80',
+    bg: 'bg-gradient-to-br from-[#182226] via-[#243238] to-[#101618]',
   },
   {
-    id: 'forest_cabin',
-    label: 'Forest Cabin',
+    id: 'lush_forest',
+    label: 'Lush Green Forest',
+    video: '/wallpapers/lush-forest.mp4',
+    image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1920&q=80',
     bg: 'bg-gradient-to-br from-[#16241c] via-[#22382b] to-[#0f1712]',
   },
   {
-    id: 'peaceful_library',
-    label: 'Peaceful Library',
-    bg: 'bg-gradient-to-br from-[#241f1c] via-[#332a24] to-[#14110f]',
-  },
-  {
-    id: 'night_sky',
-    label: 'Night Sky',
-    bg: 'bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#090d16]',
-  },
-  {
-    id: 'mountain',
-    label: 'Mountain Scenery',
+    id: 'mountain_lake',
+    label: 'Calm Mountain Lake',
+    video: '/wallpapers/mountain-lake.mp4',
+    image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1920&q=80',
     bg: 'bg-gradient-to-br from-[#1c2529] via-[#2d3b42] to-[#11171a]',
   },
   {
-    id: 'ocean',
-    label: 'Ocean View',
-    bg: 'bg-gradient-to-br from-[#0f242c] via-[#163845] to-[#09151a]',
-  },
-  {
-    id: 'minimal_dark',
-    label: 'Minimal Dark Gradient',
+    id: 'foggy_valley',
+    label: 'Foggy Valley',
+    video: '/wallpapers/foggy-valley.mp4',
+    image: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1920&q=80',
     bg: 'bg-gradient-to-br from-[#101311] via-[#191E1B] to-[#0b0d0c]',
   },
 ];
@@ -99,11 +94,11 @@ export function FocusPage() {
   const [taskId, setTaskId] = useState('');
   const [notes, setNotes] = useState('');
   const [focusMode, setFocusMode] = useState(false);
-  const [sceneId, setSceneId] = useState(() => localStorage.getItem('swm-focus-scene') || 'forest_cabin');
+  const [sceneId, setSceneId] = useState(() => localStorage.getItem('swm-focus-scene') || 'misty_mountains');
   const [nowMs, setNowMs] = useState(Date.now());
   const [ambienceSound, setAmbienceSound] = useState('rain');
   const [ambiencePlaying, setAmbiencePlaying] = useState(false);
-  const [ambienceVolume, setAmbienceVolume] = useState(0.4);
+  const [ambienceVolume, setAmbienceVolume] = useState(0.3);
 
   const activeQuery = useQuery({
     queryKey: ['sessions', 'active'],
@@ -215,13 +210,13 @@ export function FocusPage() {
     },
   });
 
-  // Auto-rotate wallpaper every 45s while Focus Mode is active
+  // Auto-rotate wallpaper every 45s (randomized, never repeating previous scene)
   useEffect(() => {
     if (!focusMode) return;
     const id = setInterval(() => {
       setSceneId((prev) => {
-        const idx = SCENES.findIndex((s) => s.id === prev);
-        const next = SCENES[(idx + 1) % SCENES.length].id;
+        const candidates = SCENES.filter((s) => s.id !== prev);
+        const next = candidates[Math.floor(Math.random() * candidates.length)].id;
         localStorage.setItem('swm-focus-scene', next);
         return next;
       });
@@ -247,7 +242,7 @@ export function FocusPage() {
     ? customMinutes * 60
     : MODES.find((m) => m.id === mode)?.defaultSec ?? 1500;
 
-  const activeScene = SCENES.find((s) => s.id === sceneId) || SCENES[2];
+  const activeScene = SCENES.find((s) => s.id === sceneId) || SCENES[0];
 
   const exitFocusMode = () => {
     setFocusMode(false);
@@ -267,10 +262,25 @@ export function FocusPage() {
     <div
       className={
         focusMode
-          ? `fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-white transition-colors duration-700 ${activeScene.bg}`
+          ? `fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-white ${activeScene.bg}`
           : 'mx-auto max-w-5xl space-y-6'
       }
     >
+      {focusMode && (
+        <>
+          <video
+            key={activeScene.id}
+            src={activeScene.video}
+            poster={activeScene.image}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="fixed inset-0 -z-10 h-full w-full object-cover transition-opacity duration-700"
+          />
+          <div className="fixed inset-0 -z-10 bg-black/25" />
+        </>
+      )}
       {!focusMode && (
         <div className="flex items-center justify-between">
           <div>
@@ -289,7 +299,7 @@ export function FocusPage() {
       <Card
         className={
           focusMode
-            ? 'w-full max-w-xl border-white/15 bg-black/35 text-center text-white shadow-soft backdrop-blur-md'
+            ? 'w-full max-w-xl border-none bg-transparent text-center text-white shadow-none drop-shadow-md'
             : 'text-center'
         }
       >
@@ -510,7 +520,7 @@ export function FocusPage() {
       <Card
         className={
           focusMode
-            ? 'fixed bottom-5 right-5 z-50 flex w-80 max-w-[calc(100vw-2.5rem)] flex-col gap-3 border-white/15 bg-black/50 text-white shadow-soft backdrop-blur-md'
+            ? 'fixed bottom-4 right-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border-white/20 bg-black/25 text-white shadow-soft backdrop-blur-md'
             : 'flex flex-wrap items-center justify-between gap-4'
         }
       >
