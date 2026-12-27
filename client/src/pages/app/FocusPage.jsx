@@ -308,7 +308,7 @@ export function FocusPage() {
       <div
         className={
           focusMode
-            ? 'w-full max-w-xl text-center text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]'
+            ? 'w-full text-center text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)]'
             : 'card-base relative overflow-hidden p-6 text-center transition-all duration-200 hover:border-sage-300/70 hover:shadow-soft dark:hover:border-sage-700/60'
         }
       >
@@ -379,11 +379,20 @@ export function FocusPage() {
 
         {/* Clock Display */}
         {focusMode ? (
-          <div className="flex items-center justify-center py-8">
-            <p className="select-none text-[clamp(80px,12vw,180px)] font-semibold leading-none tracking-[0.12em] text-white tabular-nums [text-shadow:0_2px_15px_rgba(0,0,0,0.15)]">
-              {formatClock(displaySeconds).split('').join(' ')}
-            </p>
-          </div>
+          <>
+            <div className="flex w-full items-center justify-center py-8">
+              <p className="flex flex-row flex-nowrap items-center justify-center whitespace-nowrap select-none text-[clamp(64px,7vw,110px)] font-semibold leading-none tracking-[0.10em] text-white tabular-nums [text-shadow:0_2px_15px_rgba(0,0,0,0.2)]">
+                {formatClock(displaySeconds).split('').join(' ')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={exitFocusMode}
+              className="fixed bottom-4 right-4 z-50 rounded-full bg-black/20 px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-sm transition hover:bg-black/40 hover:text-white"
+            >
+              Exit
+            </button>
+          </>
         ) : (
           <div className="flex flex-col items-center py-6">
             <div className="relative flex h-56 w-56 items-center justify-center">
