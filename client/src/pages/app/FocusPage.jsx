@@ -9,6 +9,49 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 
+const SCENES = [
+  {
+    id: 'rainy_window',
+    label: 'Cozy Rainy Window',
+    bg: 'bg-gradient-to-br from-[#1b262c] via-[#26383f] to-[#12181b]',
+  },
+  {
+    id: 'study_desk',
+    label: 'Warm Study Desk',
+    bg: 'bg-gradient-to-br from-[#2d241e] via-[#3d3027] to-[#1a1512]',
+  },
+  {
+    id: 'forest_cabin',
+    label: 'Forest Cabin',
+    bg: 'bg-gradient-to-br from-[#16241c] via-[#22382b] to-[#0f1712]',
+  },
+  {
+    id: 'peaceful_library',
+    label: 'Peaceful Library',
+    bg: 'bg-gradient-to-br from-[#241f1c] via-[#332a24] to-[#14110f]',
+  },
+  {
+    id: 'night_sky',
+    label: 'Night Sky',
+    bg: 'bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#090d16]',
+  },
+  {
+    id: 'mountain',
+    label: 'Mountain Scenery',
+    bg: 'bg-gradient-to-br from-[#1c2529] via-[#2d3b42] to-[#11171a]',
+  },
+  {
+    id: 'ocean',
+    label: 'Ocean View',
+    bg: 'bg-gradient-to-br from-[#0f242c] via-[#163845] to-[#09151a]',
+  },
+  {
+    id: 'minimal_dark',
+    label: 'Minimal Dark Gradient',
+    bg: 'bg-gradient-to-br from-[#101311] via-[#191E1B] to-[#0b0d0c]',
+  },
+];
+
 const MODES = [
   { id: 'pomodoro', label: 'Pomodoro', defaultSec: 25 * 60 },
   { id: 'custom', label: 'Custom', defaultSec: 45 * 60 },
@@ -56,6 +99,7 @@ export function FocusPage() {
   const [taskId, setTaskId] = useState('');
   const [notes, setNotes] = useState('');
   const [focusMode, setFocusMode] = useState(false);
+  const [sceneId, setSceneId] = useState(() => localStorage.getItem('swm-focus-scene') || 'forest_cabin');
   const [nowMs, setNowMs] = useState(Date.now());
   const [ambienceSound, setAmbienceSound] = useState('rain');
   const [ambiencePlaying, setAmbiencePlaying] = useState(false);
@@ -184,11 +228,21 @@ export function FocusPage() {
     ? customMinutes * 60
     : MODES.find((m) => m.id === mode)?.defaultSec ?? 1500;
 
+  const activeScene = SCENES.find((s) => s.id === sceneId) || SCENES[2];
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
   return (
     <div
       className={
         focusMode
-          ? 'fixed inset-0 z-50 flex flex-col items-center justify-center bg-canvas p-6 dark:bg-canvas-dark'
+          ? `fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-white transition-colors duration-700 ${activeScene.bg}`
           : 'mx-auto max-w-5xl space-y-6'
       }
     >
@@ -207,13 +261,39 @@ export function FocusPage() {
         </div>
       )}
 
-      <Card className={focusMode ? 'w-full max-w-xl text-center shadow-soft' : 'text-center'}>
+      <Card
+        className={
+          focusMode
+            ? 'w-full max-w-xl border-white/15 bg-black/35 text-center text-white shadow-soft backdrop-blur-md'
+            : 'text-center'
+        }
+      >
         {focusMode && (
-          <div className="mb-4 flex justify-end">
-            <Button variant="secondary" onClick={() => setFocusMode(false)}>
-              <Minimize2 className="h-4 w-4" />
-              Exit Focus Mode
-            </Button>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <select
+              aria-label="Select focus scene"
+              value={sceneId}
+              onChange={(e) => {
+                setSceneId(e.target.value);
+                localStorage.setItem('swm-focus-scene', e.target.value);
+              }}
+              className="rounded-xl border border-white/20 bg-black/40 px-3 py-1.5 text-xs text-white focus:outline-none"
+            >
+              {SCENES.map((s) => (
+                <option key={s.id} value={s.id} className="bg-[#191E1B] text-white">
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            <div className="flex items-center gap-2">
+              <Button variant="secondary" onClick={toggleFullscreen} className="px-3 py-1.5 text-xs">
+                Fullscreen
+              </Button>
+              <Button variant="secondary" onClick={() => setFocusMode(false)} className="px-3 py-1.5 text-xs">
+                <Minimize2 className="h-3.5 w-3.5" />
+                Exit
+              </Button>
+            </div>
           </div>
         )}
 
@@ -435,8 +515,16 @@ export function FocusPage() {
         </Card>
       )}
 
-      {/* Study Music Player */}
-      {!focusMode && <MusicPlayer />}
+      {/* Study Music Player (floating in Focus Mode, inline otherwise) */}
+      <div
+        className={
+          focusMode
+            ? 'fixed bottom-4 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] shadow-soft'
+            : ''
+        }
+      >
+        <MusicPlayer />
+      </div>
 
       {/* Session History */}
       {!focusMode && (
