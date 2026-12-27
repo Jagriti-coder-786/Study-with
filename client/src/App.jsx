@@ -27,6 +27,9 @@ const FocusPage = lazy(() =>
 const PlannerPage = lazy(() =>
   import('./pages/app/PlannerPage').then((m) => ({ default: m.PlannerPage }))
 );
+const ExamsPage = lazy(() =>
+  import('./pages/app/ExamsPage').then((m) => ({ default: m.ExamsPage }))
+);
 const StudyRoomsPage = lazy(() =>
   import('./pages/app/StudyRoomsPage').then((m) => ({ default: m.StudyRoomsPage }))
 );
@@ -105,6 +108,7 @@ export default function App() {
                 <Route path="rooms" element={<StudyRoomsPage />} />
                 <Route path="rooms/:id" element={<RoomDetailPage />} />
                 <Route path="planner" element={<PlannerPage />} />
+                <Route path="exams" element={<ExamsPage />} />
                 <Route path="analytics" element={<AnalyticsPage />} />
                 <Route path="social" element={<SocialPage />} />
                 <Route path="settings" element={<ProfilePage />} />

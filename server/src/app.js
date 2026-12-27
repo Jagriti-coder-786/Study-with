@@ -16,6 +16,8 @@ import roomRoutes from './routes/room.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
 import friendsRoutes from './routes/friends.routes.js';
 import gamificationRoutes from './routes/gamification.routes.js';
+import examRoutes from './routes/exam.routes.js';
+import musicRoutes from './routes/music.routes.js';
 
 export function createApp() {
   const app = express();
@@ -68,6 +70,8 @@ export function createApp() {
   app.use('/api/v1/rooms', roomRoutes);
   app.use('/api/v1/analytics', analyticsRoutes);
   app.use('/api/v1/friends', friendsRoutes);
+  app.use('/api/v1/exams', examRoutes);
+  app.use('/api/v1/music', musicRoutes);
   app.use('/api/v1', gamificationRoutes);
 
   app.use(notFoundHandler);

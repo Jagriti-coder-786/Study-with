@@ -52,6 +52,8 @@ const userSchema = new mongoose.Schema(
     },
     preferences: {
       theme: { type: String, enum: ['light', 'dark'], default: 'light' },
+      accentPreset: { type: String, enum: ['sage', 'midnight', 'beige', 'custom'], default: 'sage' },
+      customAccentColor: { type: String, default: '#538262' },
       emailNotifications: { type: Boolean, default: true },
       leaderboardOptIn: { type: Boolean, default: true },
     },

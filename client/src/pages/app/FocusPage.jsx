@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Play, Pause, RotateCcw, Check, X, Maximize2, Minimize2, Clock } from 'lucide-react';
+import { Play, Pause, RotateCcw, Check, X, Maximize2, Minimize2, Clock, Volume2, VolumeX } from 'lucide-react';
 import { api } from '../../services/api';
+import { ambienceEngine } from '../../utils/ambience';
+import { MusicPlayer } from '../../components/MusicPlayer';
 import { useToastStore } from '../../stores/toastStore';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -55,6 +57,9 @@ export function FocusPage() {
   const [notes, setNotes] = useState('');
   const [focusMode, setFocusMode] = useState(false);
   const [nowMs, setNowMs] = useState(Date.now());
+  const [ambienceSound, setAmbienceSound] = useState('rain');
+  const [ambiencePlaying, setAmbiencePlaying] = useState(false);
+  const [ambienceVolume, setAmbienceVolume] = useState(0.4);
 
   const activeQuery = useQuery({
     queryKey: ['sessions', 'active'],
@@ -374,6 +379,64 @@ export function FocusPage() {
           )}
         </div>
       </Card>
+
+      {/* Study Atmosphere */}
+      {!focusMode && (
+        <Card className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Volume2 className="h-4 w-4 text-sage-600" />
+            <span className="text-sm font-semibold">Study Atmosphere</span>
+            <select
+              aria-label="Ambience sound"
+              className="input-base w-36 py-1.5 text-xs"
+              value={ambienceSound}
+              onChange={(e) => {
+                setAmbienceSound(e.target.value);
+                if (ambiencePlaying) ambienceEngine.start(e.target.value, ambienceVolume);
+              }}
+            >
+              <option value="rain">Rain</option>
+              <option value="cafe">Café Ambience</option>
+              <option value="library">Quiet Library</option>
+              <option value="white_noise">White Noise</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-3">
+            <input
+              aria-label="Ambience volume"
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={ambienceVolume}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setAmbienceVolume(v);
+                ambienceEngine.setVolume(v);
+              }}
+              className="w-24 accent-sage-600"
+            />
+            <Button
+              variant="secondary"
+              onClick={() => {
+                if (ambiencePlaying) {
+                  ambienceEngine.stop();
+                  setAmbiencePlaying(false);
+                } else {
+                  ambienceEngine.start(ambienceSound, ambienceVolume);
+                  setAmbiencePlaying(true);
+                }
+              }}
+            >
+              {ambiencePlaying ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              {ambiencePlaying ? 'Mute' : 'Play'}
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {/* Study Music Player */}
+      {!focusMode && <MusicPlayer />}
 
       {/* Session History */}
       {!focusMode && (
