@@ -165,6 +165,11 @@ export function FocusPage() {
       ).data.data.session;
     },
     onSuccess: () => {
+      const currentIdx = SCENES.findIndex((s) => s.id === sceneId);
+      const nextScene = SCENES[(currentIdx + 1) % SCENES.length];
+      setSceneId(nextScene.id);
+      localStorage.setItem('swm-focus-scene', nextScene.id);
+      setFocusMode(true);
       queryClient.invalidateQueries({ queryKey: ['sessions', 'active'] });
       if ('Notification' in window && Notification.permission === 'default') {
         Notification.requestPermission().catch(() => {});
