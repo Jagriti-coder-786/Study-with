@@ -299,7 +299,7 @@ export function FocusPage() {
       <Card
         className={
           focusMode
-            ? 'w-full max-w-xl border-none bg-transparent text-center text-white shadow-none drop-shadow-md'
+            ? 'w-full max-w-xl rounded-3xl border border-white/20 bg-black/20 p-8 text-center text-white shadow-2xl backdrop-blur-xl sm:p-10'
             : 'text-center'
         }
       >
@@ -370,8 +370,21 @@ export function FocusPage() {
 
         {/* Clock Display with Circular Progress Ring */}
         <div className="flex flex-col items-center py-6">
-          <div className="relative flex h-56 w-56 items-center justify-center">
-            <svg className="h-full w-full -rotate-90" viewBox="0 0 120 120">
+          <div
+            className={`relative flex items-center justify-center ${
+              focusMode ? 'h-72 w-72 sm:h-80 sm:w-80' : 'h-56 w-56'
+            }`}
+          >
+            <svg
+              className="h-full w-full -rotate-90 drop-shadow-[0_0_16px_rgba(163,228,184,0.35)]"
+              viewBox="0 0 120 120"
+            >
+              <defs>
+                <linearGradient id="timerMintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#A3E4B8" />
+                  <stop offset="100%" stopColor="#538262" />
+                </linearGradient>
+              </defs>
               <circle
                 cx="60"
                 cy="60"
@@ -379,15 +392,15 @@ export function FocusPage() {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="4"
-                className="text-surface-muted dark:text-surface-darkMuted"
+                className={focusMode ? 'text-white/15' : 'text-surface-muted dark:text-surface-darkMuted'}
               />
               <circle
                 cx="60"
                 cy="60"
                 r="54"
                 fill="none"
-                stroke="currentColor"
-                strokeWidth="4"
+                stroke="url(#timerMintGrad)"
+                strokeWidth="4.5"
                 strokeLinecap="round"
                 strokeDasharray={339.292}
                 strokeDashoffset={
@@ -395,14 +408,18 @@ export function FocusPage() {
                     ? 339.292 * (1 - displaySeconds / activeSession.plannedDurationSeconds)
                     : 0
                 }
-                className="text-sage-600 transition-all duration-500 dark:text-sage-400"
+                className="transition-all duration-500"
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-sage-600 dark:text-sage-300">
+              <p className="text-xs font-semibold uppercase tracking-widest text-sage-300">
                 {activeSession ? activeSession.timerMode.replace('_', ' ') : mode.replace('_', ' ')}
               </p>
-              <p className="mt-1 text-5xl font-bold tabular-nums tracking-tight">
+              <p
+                className={`mt-1 font-bold tabular-nums tracking-tight ${
+                  focusMode ? 'text-6xl sm:text-7xl' : 'text-5xl'
+                }`}
+              >
                 {formatClock(displaySeconds)}
               </p>
             </div>
@@ -516,11 +533,11 @@ export function FocusPage() {
         </div>
       </Card>
 
-      {/* Study Atmosphere (full-width in normal view, floating bottom-right in Focus Mode) */}
+      {/* Study Atmosphere (full-width in normal view, separate floating glass card underneath in Focus Mode) */}
       <Card
         className={
           focusMode
-            ? 'fixed bottom-4 right-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border-white/20 bg-black/25 text-white shadow-soft backdrop-blur-md'
+            ? 'mt-6 flex w-full max-w-md flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/20 bg-black/20 px-5 py-3.5 text-white shadow-soft backdrop-blur-xl'
             : 'flex flex-wrap items-center justify-between gap-4'
         }
       >
